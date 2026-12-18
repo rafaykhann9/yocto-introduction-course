@@ -1,0 +1,40 @@
+# Reproduction and verification commands
+# Run from inside the hello-shared/ project directory.
+# Toolchain path below must point at the extracted Bootlin
+# aarch64--glibc--stable-2026.08-1 toolchain's bin directory.
+
+## 1. Environment setup (required before build or verification)
+
+export CROSS_COMPILE=aarch64-linux-
+export PATH="/home/rafaykhan/Documents/yocto_iomico/yocto-introduction-course/aarch64--glibc--stable-2026.08-1/bin:$PATH"
+
+## 2. Clean build, with full compiler/linker commands captured
+
+aarch64-linux-gcc --version
+make clean
+make
+
+## 3. Verify both artifact architectures
+
+file libmessage.so
+file hello
+
+## 4. Inspect dependencies (NEEDED entries) and runtime search path
+
+aarch64-linux-readelf -d hello
+aarch64-linux-readelf -d libmessage.so
+
+## 5. Inspect symbols: where print_message is undefined vs defined,
+##    and which libc routine message.c resolves its output call to
+
+aarch64-linux-nm -D hello
+aarch64-linux-nm -D libmessage.so
+
+# ---------------------------------------------------------------
+# OPTIONAL HARDWARE COMMANDS (not run by the automated verifier)
+# Only usable on actual AArch64 hardware, or via user-mode QEMU
+# emulation if installed (qemu-aarch64 / qemu-aarch64-static).
+# ---------------------------------------------------------------
+
+./hello
+LD_LIBRARY_PATH=. ./hello
